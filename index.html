@@ -53,7 +53,7 @@ a{color:#3D8BFF;text-decoration:none}a:hover{color:#ffffff}
 </style>
 <style>@media (max-width:700px){#inicio{min-height:0 !important;padding-top:130px !important}}</style>
 <style>@media (max-width:700px){header > a{display:none !important}header{padding:20px 16px !important;justify-content:center !important}header .nav{width:100%;gap:10px !important}header .nav a{flex:1;text-align:center;padding:12px 0;border:1.5px solid #3D8BFF;border-radius:999px;background:rgba(61,139,255,.14);color:#fff;font-size:13px;font-weight:700;letter-spacing:1px}}</style>
-<style>#reel{pointer-events:none;-webkit-user-select:none;user-select:none}#reel::-webkit-media-controls,#reel::-webkit-media-controls-start-playback-button{display:none !important;-webkit-appearance:none}</style>
+<style>.reel-wrap{position:relative}#reel::-webkit-media-controls-start-playback-button{display:none !important;-webkit-appearance:none}.reel-tela{position:absolute;right:10px;bottom:10px;width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:rgba(10,12,15,.55);color:#fff;cursor:pointer}</style>
 </head>
 <body>
 <div style="font-family: Inter, system-ui, sans-serif; color: #E8EAED; background: #0A0C0F; min-height: 100vh; position: relative">
@@ -223,6 +223,29 @@ var t = reel.play(); if (t) t.catch(function () {});
 tocarReel();
 // se o celular bloquear o início automático, toca no primeiro toque ou rolagem
 ['touchstart', 'touchend', 'click', 'scroll', 'focus', 'pageshow'].forEach(function (ev) { window.addEventListener(ev, tocarReel, { passive: true }); });
+// computador: controles do navegador (somem sozinhos). celular e tablet: só um botão pequeno de tela cheia
+if (reel) {
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) { reel.controls = true; }
+else {
+var caixa = document.createElement('div'); caixa.className = 'reel-wrap';
+reel.parentNode.insertBefore(caixa, reel); caixa.appendChild(reel);
+var tela_cheia = document.createElement('button'); tela_cheia.type = 'button'; tela_cheia.className = 'reel-tela';
+tela_cheia.setAttribute('aria-label', 'Ver em tela cheia');
+tela_cheia.innerHTML = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+caixa.appendChild(tela_cheia);
+var abrirCheia = function () {
+reel.controls = true;
+if (reel.requestFullscreen) reel.requestFullscreen().catch(function () { reel.controls = false; });
+else if (reel.webkitEnterFullscreen) reel.webkitEnterFullscreen();
+tocarReel();
+};
+var sairCheia = function () { reel.controls = false; setTimeout(tocarReel, 100); };
+tela_cheia.addEventListener('click', abrirCheia);
+reel.addEventListener('click', function () { if (!reel.controls) abrirCheia(); });
+document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement) sairCheia(); });
+reel.addEventListener('webkitendfullscreen', sairCheia);
+}
+}
 if (reel) reel.addEventListener('pause', function () { setTimeout(tocarReel, 50); });
 setInterval(tocarReel, 1000);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) tocarReel(); });
