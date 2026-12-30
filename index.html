@@ -53,6 +53,7 @@ a{color:#3D8BFF;text-decoration:none}a:hover{color:#ffffff}
 </style>
 <style>@media (max-width:700px){#inicio{min-height:0 !important;padding-top:130px !important}}</style>
 <style>@media (max-width:700px){header > a{display:none !important}header{padding:20px 16px !important;justify-content:center !important}header .nav{width:100%;gap:10px !important}header .nav a{flex:1;text-align:center;padding:12px 0;border:1.5px solid #3D8BFF;border-radius:999px;background:rgba(61,139,255,.14);color:#fff;font-size:13px;font-weight:700;letter-spacing:1px}}</style>
+<style>#reel{pointer-events:none;-webkit-user-select:none;user-select:none}#reel::-webkit-media-controls,#reel::-webkit-media-controls-start-playback-button{display:none !important;-webkit-appearance:none}</style>
 </head>
 <body>
 <div style="font-family: Inter, system-ui, sans-serif; color: #E8EAED; background: #0A0C0F; min-height: 100vh; position: relative">
@@ -88,7 +89,7 @@ ORÇAMENTO NO WHATSAPP</a>
 <h2 style="margin: 0; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: clamp(40px, 6vw, 72px); line-height: 1; color: #ffffff; text-transform: uppercase; max-width: 760px">perspectivas que surpreendem.</h2>
 
 </div>
-<video id="reel" src="midia/6a075a5e7ce0b33fd885eb61cce75c2d.mp4" poster="midia/cc54b0111b0f4d9e0fdd509a93585696.jpg" aria-label="Demo reel com voos FPV" autoPlay muted loop playsInline controls preload="auto" style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; background: #161B21; display: block"></video>
+<video id="reel" src="midia/6a075a5e7ce0b33fd885eb61cce75c2d.mp4" poster="midia/cc54b0111b0f4d9e0fdd509a93585696.jpg" aria-label="Demo reel com voos FPV" autoPlay muted loop playsInline webkit-playsinline disablepictureinpicture disableremoteplayback tabindex="-1" preload="auto" style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; background: #161B21; display: block"></video>
 </section>
 
 
@@ -221,7 +222,9 @@ var t = reel.play(); if (t) t.catch(function () {});
 }
 tocarReel();
 // se o celular bloquear o início automático, toca no primeiro toque ou rolagem
-['touchstart', 'click', 'scroll'].forEach(function (ev) { window.addEventListener(ev, tocarReel, { once: true, passive: true }); });
+['touchstart', 'touchend', 'click', 'scroll', 'focus', 'pageshow'].forEach(function (ev) { window.addEventListener(ev, tocarReel, { passive: true }); });
+if (reel) reel.addEventListener('pause', function () { setTimeout(tocarReel, 50); });
+setInterval(tocarReel, 1000);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) tocarReel(); });
 
 // Carrosséis automáticos
